@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Bet Converter</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    :root {
+      --bg: #0a0b0f;
+      --surface: #12141a;
+      --card: #181b24;
+      --border: #252836;
+      --accent: #7c5cfc;
+      --accent-dim: rgba(124,92,252,0.15);
+      --green: #22d37a;
+      --green-dim: rgba(34,211,122,0.12);
+      --red: #f04f5a;
+      --red-dim: rgba(240,79,90,0.12);
+      --yellow: #f5c542;
+      --text: #e8eaf0;
+      --muted: #636882;
+      --label: #9499b0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* Odds format toggle */
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .toggle-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Field */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--label);
+      margin-bottom: 7px;
+      letter-spacing: 0.03em;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-size: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .field .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 4px 0;
+    }
+
+    /* Results */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .result-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .result-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .result-item .r-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .result-item .r-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .result-item .r-value.green { color: var(--green); }
+    .result-item .r-value.red   { color: var(--red); }
+    .result-item .r-value.accent { color: var(--accent); }
+
+    /* Verdict banner */
+    .verdict {
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid transparent;
+    }
+
+    .verdict.good {
+      background: var(--green-dim);
+      border-color: rgba(34,211,122,0.3);
+    }
+
+    .verdict.bad {
+      background: var(--red-dim);
+      border-color: rgba(240,79,90,0.3);
+    }
+
+    .verdict.neutral {
+      background: rgba(245,197,66,0.1);
+      border-color: rgba(245,197,66,0.3);
+    }
+
+    .verdict-icon {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .verdict-text .v-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .verdict.good .v-title  { color: var(--green); }
+    .verdict.bad .v-title   { color: var(--red); }
+    .verdict.neutral .v-title { color: var(--yellow); }
+
+    .verdict-text .v-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* How it works */
+    .how {
+      background: var(--accent-dim);
+      border: 1px solid rgba(124,92,252,0.2);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .how p {
+      font-size: 12.5px;
+      color: var(--label);
+      line-height: 1.65;
+    }
+
+    .how strong { color: var(--text); }
+
+    /* Scenario table */
+    .scenario-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .scenario-table th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 0 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scenario-table td {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(37,40,54,0.5);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+
+    .scenario-table td.desc {
+      font-family: 'Inter', sans-serif;
+      color: var(--label);
+    }
+
+    .scenario-table tr:last-child td { border-bottom: none; }
+
+    .tag-profit { color: var(--green); }
+    .tag-loss   { color: var(--red); }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Free Bet Converter</div>
+  <h1>Hedge Calculator</h1>
+  <p>Convert your free bet into guaranteed cash. Target: 60%+ conversion.</p>
+</header>
+
+<div class="container">
+
+  <!-- HOW IT WORKS -->
+  <div class="how">
+    <p>
+      <strong>How free bets work:</strong> Unlike cash bets, your stake is <strong>not returned</strong> if your free bet wins — only the profit is paid out. 
+      To convert, place your free bet on one side at high odds, then hedge with real cash on the other side. 
+      One side always wins, locking in guaranteed profit.
+    </p>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="card">
+    <div class="card-title">Setup</div>
+
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="btn-american" onclick="setFormat('american')">American</button>
+      <button class="toggle-btn" id="btn-decimal" onclick="setFormat('decimal')">Decimal</button>
+    </div>
+
+    <div class="field">
+      <label>Free Bet Amount ($)</label>
+      <input type="number" id="freebet" value="40" min="0" step="1" oninput="calc()" />
+    </div>
+
+    <hr class="divider" />
+
+    <div class="field" style="margin-top:16px">
+      <label id="fb-odds-label">Free Bet Side Odds (American)</label>
+      <input type="number" id="fb-odds" value="+200" oninput="calc()" />
+      <div class="hint" id="fb-hint">Place your free bet on the side with longer odds for best conversion</div>
+    </div>
+
+    <div class="field">
+      <label id="hedge-odds-label">Hedge Side Odds (American)</label>
+      <input type="number" id="hedge-odds" value="-110" oninput="calc()" />
+      <div class="hint">Use real cash on this side</div>
+    </div>
+
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card" id="results-card">
+    <div class="card-title">Results</div>
+
+    <div id="verdict-box" class="verdict neutral" style="margin-bottom:16px">
+      <div class="verdict-icon">⚡</div>
+      <div class="verdict-text">
+        <div class="v-title" id="verdict-title">Enter your odds</div>
+        <div class="v-sub" id="verdict-sub">Fill in both odds to see your conversion</div>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="r-label">Hedge Stake</div>
+        <div class="r-value accent" id="hedge-stake">—</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">Conversion %</div>
+        <div class="r-value" id="conversion-pct">—</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">Guaranteed Profit</div>
+        <div class="r-value green" id="guaranteed-profit">—</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">Total Cash Out</div>
+        <div class="r-value" id="total-cashout">—</div>
+      </div>
+    </div>
+
+    <!-- Scenario breakdown -->
+    <hr class="divider" style="margin: 18px 0" />
+    <div class="card-title">Outcome Breakdown</div>
+    <table class="scenario-table">
+      <thead>
+        <tr>
+          <th>Scenario</th>
+          <th>Cash Spent</th>
+          <th>Return</th>
+          <th>Net</th>
+        </tr>
+      </thead>
+      <tbody id="scenario-body">
+        <tr>
+          <td class="desc">Free bet wins</td>
+          <td id="sc-fb-spent">—</td>
+          <td id="sc-fb-return">—</td>
+          <td id="sc-fb-net">—</td>
+        </tr>
+        <tr>
+          <td class="desc">Hedge wins</td>
+          <td id="sc-h-spent">—</td>
+          <td id="sc-h-return">—</td>
+          <td id="sc-h-net">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — $20 UNLOCK HEDGE
+     ══════════════════════════════════════════════ -->
+
+<div style="margin: 32px 0 4px; text-align:center;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">Unlock Hedge</div>
+  <div style="font-size:22px;font-weight:900;letter-spacing:-0.02em;color:var(--text);">$20 Bet Unlocker</div>
+  <div style="font-size:13px;color:var(--muted);margin-top:6px;">Find your hedge stake to unlock the bonus. Expect a small loss — that's the cost.</div>
+</div>
+
+<div class="how" style="margin-top:12px;">
+  <p>
+    <strong>How this works:</strong> You <strong>must</strong> place $20 real cash on one side to unlock the bonus. Hedge the other side with real cash too — one leg always wins, one always loses. The gap between them is your unlock cost, typically $2–5.
+  </p>
+</div>
+
+<!-- UNLOCK INPUTS -->
+<div class="card">
+  <div class="card-title">Your $20 Side</div>
+
+  <div class="field">
+    <label id="u-side-a-label">$20 Bet Odds (American)</label>
+    <input type="number" id="u-odds-a" value="-110" oninput="calcUnlock()" />
+    <div class="hint">The side you're required to put $20 on</div>
+  </div>
+
+  <hr class="divider" style="margin: 4px 0 16px" />
+
+  <div class="card-title">Hedge Side</div>
+
+  <div class="field">
+    <label id="u-side-b-label">Hedge Side Odds (American)</label>
+    <input type="number" id="u-odds-b" value="-110" oninput="calcUnlock()" />
+    <div class="hint">The other side — we'll tell you exactly how much to put here</div>
+  </div>
+</div>
+
+<!-- UNLOCK RESULTS -->
+<div class="card">
+  <div class="card-title">Results</div>
+
+  <div id="u-verdict-box" class="verdict neutral" style="margin-bottom:16px">
+    <div class="verdict-icon">🔓</div>
+    <div class="verdict-text">
+      <div class="v-title" id="u-verdict-title">Enter your odds</div>
+      <div class="v-sub" id="u-verdict-sub">Fill in both odds to see your unlock cost</div>
+    </div>
+  </div>
+
+  <div class="result-grid">
+    <div class="result-item">
+      <div class="r-label">Your $20 Stake</div>
+      <div class="r-value accent">$20.00</div>
+    </div>
+    <div class="result-item">
+      <div class="r-label">Optimal Hedge Stake</div>
+      <div class="r-value accent" id="u-hedge-stake">—</div>
+    </div>
+    <div class="result-item">
+      <div class="r-label">Unlock Cost (loss)</div>
+      <div class="r-value red" id="u-cost">—</div>
+    </div>
+    <div class="result-item">
+      <div class="r-label">Total Cash In</div>
+      <div class="r-value" id="u-total-in">—</div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin: 18px 0" />
+  <div class="card-title">Outcome Breakdown</div>
+  <table class="scenario-table">
+    <thead>
+      <tr>
+        <th>Scenario</th>
+        <th>Cash Spent</th>
+        <th>Return</th>
+        <th>Net</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="desc">$20 side wins</td>
+        <td id="u-sc-a-spent">—</td>
+        <td id="u-sc-a-return">—</td>
+        <td id="u-sc-a-net">—</td>
+      </tr>
+      <tr>
+        <td class="desc">Hedge side wins</td>
+        <td id="u-sc-b-spent">—</td>
+        <td id="u-sc-b-return">—</td>
+        <td id="u-sc-b-net">—</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+  let oddsFormat = 'american';
+
+  function setFormat(fmt) {
+    oddsFormat = fmt;
+    document.getElementById('btn-american').classList.toggle('active', fmt === 'american');
+    document.getElementById('btn-decimal').classList.toggle('active', fmt === 'decimal');
+
+    const fbLabel    = document.getElementById('fb-odds-label');
+    const hedgeLabel = document.getElementById('hedge-odds-label');
+    const hint       = document.getElementById('fb-hint');
+    const uLabelA    = document.getElementById('u-side-a-label');
+    const uLabelB    = document.getElementById('u-side-b-label');
+
+    if (fmt === 'american') {
+      fbLabel.textContent    = 'Free Bet Side Odds (American)';
+      hedgeLabel.textContent = 'Hedge Side Odds (American)';
+      hint.textContent       = 'Place your free bet on the side with longer odds for best conversion';
+      document.getElementById('fb-odds').value    = 200;
+      document.getElementById('hedge-odds').value = -110;
+      uLabelA.textContent = '$20 Bet Odds (American)';
+      uLabelB.textContent = 'Hedge Side Odds (American)';
+      document.getElementById('u-odds-a').value = -110;
+      document.getElementById('u-odds-b').value = -110;
+    } else {
+      fbLabel.textContent    = 'Free Bet Side Odds (Decimal)';
+      hedgeLabel.textContent = 'Hedge Side Odds (Decimal)';
+      hint.textContent       = 'e.g. 3.00 = +200 American. Higher decimal = better for free bet';
+      document.getElementById('fb-odds').value    = 3.00;
+      document.getElementById('hedge-odds').value = 1.91;
+      uLabelA.textContent = '$20 Bet Odds (Decimal)';
+      uLabelB.textContent = 'Hedge Side Odds (Decimal)';
+      document.getElementById('u-odds-a').value = 1.91;
+      document.getElementById('u-odds-b').value = 1.91;
+    }
+    calc();
+    calcUnlock();
+  }
+
+  // Convert any odds format → decimal
+  function toDecimal(val, fmt) {
+    const n = parseFloat(val);
+    if (isNaN(n)) return null;
+
+    if (fmt === 'decimal') {
+      if (n < 1.01) return null;
+      return n;
+    }
+
+    // American
+    if (n >= 100)  return (n / 100) + 1;
+    if (n <= -100) return (100 / Math.abs(n)) + 1;
+    return null; // invalid american (between -99 and 99)
+  }
+
+  function fmt$(n) {
+    if (n === null || isNaN(n)) return '—';
+    const abs = Math.abs(n).toFixed(2);
+    return (n < 0 ? '-$' : '$') + abs;
+  }
+
+  function fmtPct(n) {
+    if (n === null || isNaN(n)) return '—';
+    return n.toFixed(1) + '%';
+  }
+
+  function calc() {
+    const freeBet = parseFloat(document.getElementById('freebet').value);
+    const fbDec   = toDecimal(document.getElementById('fb-odds').value, oddsFormat);
+    const hDec    = toDecimal(document.getElementById('hedge-odds').value, oddsFormat);
+
+    // Reset
+    const fields = ['hedge-stake','conversion-pct','guaranteed-profit','total-cashout',
+                    'sc-fb-spent','sc-fb-return','sc-fb-net',
+                    'sc-h-spent','sc-h-return','sc-h-net'];
+    fields.forEach(id => document.getElementById(id).textContent = '—');
+
+    const verdict = document.getElementById('verdict-box');
+    document.getElementById('verdict-title').textContent = 'Waiting for valid odds';
+    document.getElementById('verdict-sub').textContent   = 'Enter both odds to see your conversion';
+    verdict.className = 'verdict neutral';
+    document.getElementById('conversion-pct').className = 'r-value';
+    document.getElementById('guaranteed-profit').className = 'r-value';
+
+    if (!freeBet || freeBet <= 0 || !fbDec || !hDec) return;
+
+    /*
+      FREE BET MATH
+      ─────────────
+      Free bet win payout (no stake returned):
+        fbWinPayout = freeBet × (fbDec - 1)
+
+      Hedge stake to guarantee equal profit on both sides:
+        We want:  fbWinPayout - hedgeStake = hedgeStake × (hDec - 1)
+        Solving:  hedgeStake = fbWinPayout / hDec
+                             = freeBet × (fbDec - 1) / hDec
+
+      If FREE BET WINS:
+        - Cash in:  fbWinPayout  (profit only, no stake back)
+        - Cash out: hedgeStake (we lose the hedge stake)
+        - Net: fbWinPayout - hedgeStake
+
+      If HEDGE WINS:
+        - Cash in:  hedgeStake × hDec  (full return incl stake)
+        - Cash cost: hedgeStake
+        - Net: hedgeStake × (hDec - 1)
+
+      Both nets should be equal = guaranteed profit.
+    */
+
+    const fbWinPayout  = freeBet * (fbDec - 1);
+    const hedgeStake   = fbWinPayout / hDec;
+
+    // Outcome 1: Free bet wins
+    const fb_cashSpent  = hedgeStake;          // real cash put at risk
+    const fb_return     = fbWinPayout;          // what sportsbook pays (no stake back)
+    const fb_net        = fbWinPayout - hedgeStake;
+
+    // Outcome 2: Hedge wins
+    const h_cashSpent   = hedgeStake;
+    const h_return      = hedgeStake * hDec;   // full return incl stake
+    const h_net         = hedgeStake * (hDec - 1);
+
+    // Guaranteed profit = minimum of the two (should be equal-ish)
+    const guaranteedProfit = Math.min(fb_net, h_net);
+    const conversionPct    = (guaranteedProfit / freeBet) * 100;
+    const totalCashOut     = guaranteedProfit; // net cash made from $0 real spend
+
+    // --- Render ---
+    document.getElementById('hedge-stake').textContent       = fmt$(hedgeStake);
+    document.getElementById('guaranteed-profit').textContent = fmt$(guaranteedProfit);
+    document.getElementById('total-cashout').textContent     = fmt$(totalCashOut);
+    document.getElementById('conversion-pct').textContent    = fmtPct(conversionPct);
+
+    // Scenario table
+    document.getElementById('sc-fb-spent').textContent  = fmt$(fb_cashSpent);
+    document.getElementById('sc-fb-return').textContent = fmt$(fb_return);
+    const fb_netEl = document.getElementById('sc-fb-net');
+    fb_netEl.textContent  = fmt$(fb_net);
+    fb_netEl.className    = fb_net >= 0 ? 'tag-profit' : 'tag-loss';
+
+    document.getElementById('sc-h-spent').textContent   = fmt$(h_cashSpent);
+    document.getElementById('sc-h-return').textContent  = fmt$(h_return);
+    const h_netEl = document.getElementById('sc-h-net');
+    h_netEl.textContent   = fmt$(h_net);
+    h_netEl.className     = h_net >= 0 ? 'tag-profit' : 'tag-loss';
+
+    // Color conversion pct
+    const convEl = document.getElementById('conversion-pct');
+    convEl.className = conversionPct >= 60 ? 'r-value green'
+                     : conversionPct >= 45 ? 'r-value accent'
+                     : 'r-value red';
+
+    const profEl = document.getElementById('guaranteed-profit');
+    profEl.className = guaranteedProfit > 0 ? 'r-value green' : 'r-value red';
+
+    // Verdict
+    const target = 0.60 * freeBet;
+    if (guaranteedProfit >= target) {
+      verdict.className = 'verdict good';
+      document.getElementById('verdict-title').textContent = `✓ Profitable — ${fmtPct(conversionPct)} conversion`;
+      document.getElementById('verdict-sub').textContent   = `Locks in ${fmt$(guaranteedProfit)} guaranteed. Above your 60% target.`;
+    } else if (guaranteedProfit > 0) {
+      verdict.className = 'verdict neutral';
+      document.getElementById('verdict-title').textContent = `Below target — ${fmtPct(conversionPct)} conversion`;
+      document.getElementById('verdict-sub').textContent   = `Only ${fmt$(guaranteedProfit)} guaranteed. Need 60%+ (${fmt$(target)}) to hit your goal.`;
+    } else {
+      verdict.className = 'verdict bad';
+      document.getElementById('verdict-title').textContent = `Bad odds — can't convert`;
+      document.getElementById('verdict-sub').textContent   = `Check your odds. Free bet side should have long odds (+150 or higher).`;
+    }
+  }
+
+  function calcUnlock() {
+    const STAKE_A = 20; // fixed $20 required side
+    const decA = toDecimal(document.getElementById('u-odds-a').value, oddsFormat);
+    const decB = toDecimal(document.getElementById('u-odds-b').value, oddsFormat);
+
+    // Reset
+    const ids = ['u-hedge-stake','u-cost','u-total-in',
+                 'u-sc-a-spent','u-sc-a-return','u-sc-a-net',
+                 'u-sc-b-spent','u-sc-b-return','u-sc-b-net'];
+    ids.forEach(id => { document.getElementById(id).textContent = '—'; });
+
+    const vBox  = document.getElementById('u-verdict-box');
+    const vTitle = document.getElementById('u-verdict-title');
+    const vSub   = document.getElementById('u-verdict-sub');
+    vBox.className = 'verdict neutral';
+
+    if (!decA || !decB) {
+      vTitle.textContent = 'Enter valid odds';
+      vSub.textContent   = 'Fill in both odds to see your unlock cost';
+      return;
+    }
+
+    /*
+      UNLOCK HEDGE MATH — both sides are real cash (no free bet mechanic)
+      ─────────────────────────────────────────────────────────────────────
+      Side A: fixed $20 stake at decA
+      Side B: hedge stake H at decB  (we solve for optimal H)
+
+      Scenario A wins:
+        Net = 20*(decA-1) - H
+
+      Scenario B wins:
+        Net = H*(decB-1) - 20
+
+      Optimal H minimises worst-case loss. Set them equal:
+        20*(decA-1) - H = H*(decB-1) - 20
+        20*(decA-1) + 20 = H*(decB-1) + H
+        20*decA = H*decB
+        H = (20 * decA) / decB
+    */
+
+    const H = (STAKE_A * decA) / decB;
+
+    // Scenario A ($20 side wins): win 20*(decA-1), lose H
+    const netA = STAKE_A * (decA - 1) - H;
+    // Scenario B (hedge wins): win H*(decB-1), lose 20
+    const netB = H * (decB - 1) - STAKE_A;
+
+    const worstNet   = Math.min(netA, netB);
+    const totalIn    = STAKE_A + H;
+    const unlockCost = Math.abs(worstNet);
+
+    document.getElementById('u-hedge-stake').textContent = fmt$(H);
+    document.getElementById('u-cost').textContent        = fmt$(unlockCost);
+    document.getElementById('u-total-in').textContent    = fmt$(totalIn);
+
+    // Scenario table
+    document.getElementById('u-sc-a-spent').textContent  = fmt$(H);
+    document.getElementById('u-sc-a-return').textContent = fmt$(STAKE_A * decA);
+    const elNA = document.getElementById('u-sc-a-net');
+    elNA.textContent = fmt$(netA);
+    elNA.className   = netA >= 0 ? 'tag-profit' : 'tag-loss';
+
+    document.getElementById('u-sc-b-spent').textContent  = fmt$(STAKE_A);
+    document.getElementById('u-sc-b-return').textContent = fmt$(H * decB);
+    const elNB = document.getElementById('u-sc-b-net');
+    elNB.textContent = fmt$(netB);
+    elNB.className   = netB >= 0 ? 'tag-profit' : 'tag-loss';
+
+    // Verdict
+    if (worstNet >= 0) {
+      vBox.className     = 'verdict good';
+      vTitle.textContent = '✓ No-loss unlock — both sides profit';
+      vSub.textContent   = `Put ${fmt$(H)} on the hedge side. You make money either way.`;
+    } else if (unlockCost <= 5) {
+      vBox.className     = 'verdict neutral';
+      vTitle.textContent = `Unlocks for ${fmt$(unlockCost)} — good deal`;
+      vSub.textContent   = `Put ${fmt$(H)} on the hedge side. Worst case you lose ${fmt$(unlockCost)} to unlock.`;
+    } else {
+      vBox.className     = 'verdict bad';
+      vTitle.textContent = `Costs ${fmt$(unlockCost)} to unlock — high vig`;
+      vSub.textContent   = `Put ${fmt$(H)} on the hedge side. Find closer odds to reduce cost.`;
+    }
+  }
+
+  // Run on load
+  calc();
+  calcUnlock();
+</script>
+
+</body>
+</html>
